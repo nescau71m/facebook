@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Agendar Novo Post</h2>
+
+{% if not user %}
+<p>Por favor, <a href="{{ url_for('login') }}">entre com o Facebook</a> para postar.</p>
+{% else %}
+<form method="POST" action="{{ url_for('new_post') }}" enctype="multipart/form-data">
+    <label>Tipo de post:</label>
+    <select name="type" required>
+        <option value="text">Texto</option>
+        <option value="image">Imagem + Texto</option>
+        <option value="video">Vídeo + Texto</option>
+    </select>
+
+    <label>Descrição / Texto:</label>
+    <textarea name="text" placeholder="Digite o texto..." required></textarea>
+
+    <label>Arquivo (imagem ou vídeo):</label>
+    <input type="file" name="file">
+
+    <button type="submit">Agendar</button>
+</form>
+
+<h2>Posts Agendados</h2>
+<ul>
+    {% for post in agenda %}
+        <li>
+            <strong>Tipo:</strong> {{ post.type }}<br>
+            <strong>Texto:</strong> {{ post.text }}<br>
+            {% if post.file %}
+                <strong>Arquivo:</strong> {{ post.file.split('/')[-1] }}<br>
+            {% endif %}
+            {% if post.done_turno %}
+                <span class="success">✅ Postado no turno: {{ post.done_turno }}</span>
+            {% else %}
+                <span class="error">⏳ Pendente</span>
+            {% endif %}
+        </li>
+    {% else %}
+        <li>Nenhum post agendado ainda.</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}
